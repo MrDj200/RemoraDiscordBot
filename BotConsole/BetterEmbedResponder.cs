@@ -18,6 +18,7 @@ namespace BotConsole
         private readonly Regex _tiktokVMRegex = new Regex(@"https?:\/\/(?:www\.)?vm.tiktok.com\/\w+", RegexOptions.Compiled);
         private readonly Regex _redditRegex = new Regex(@"https?:\/\/(?:www\.)?reddit.com\/r\/\w+\/[^\s]+", RegexOptions.Compiled);
         private readonly Regex _ytShortsRegex = new Regex(@"https?:\/\/(?:www\.)?youtube.com\/shorts\/(\w|-)+", RegexOptions.Compiled);
+        private readonly Regex _instagramRegex = new Regex(@"https?:\/\/(?:www\.)?instagram.com\/reel\/(?:\w|-)+", RegexOptions.Compiled);
 
         public BetterEmbedResponder(IDiscordRestChannelAPI channelAPI, ILogger<BetterEmbedResponder> logger)
         {
@@ -113,6 +114,22 @@ namespace BotConsole
                     gatewayEvent.ChannelID,
                     //content: $"It's dangerous to go alone! Here, take this (better) embed: {ytShortsMatch.Value.Replace("youtube.com", "koutube.com")}?shorts",
                     content: $"{ytShortsMatch.Value.Replace("youtube.com", "koutube.com")}?shorts",
+                    ct: ct
+                );
+            }
+            var instagramMatch = _instagramRegex.Match(gatewayEvent.Content);
+            if (instagramMatch.Success && false)
+            {
+                await Task.Delay(500, ct); // Wait a bit for slow insta to get an embed
+
+
+                var editResult = await _channelAPI.EditMessageAsync(gatewayEvent.ChannelID, gatewayEvent.ID, embeds: null, flags: MessageFlags.SuppressEmbeds); // Remove the original embed
+                _logger.LogInformation($"Edit result: {editResult.IsSuccess} - {editResult.Error?.Message}");
+                _logger.LogInformation($"Converting instagram link {instagramMatch.Value}");
+                return (Result)await _channelAPI.CreateMessageAsync
+                (
+                    gatewayEvent.ChannelID,
+                    content: $"It's dangerous to go alone! Here, take this (better) embed: {instagramMatch.Value.Replace("instagram.com", "kkinstagram.com")}",
                     ct: ct
                 );
             }
