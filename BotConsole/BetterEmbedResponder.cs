@@ -42,8 +42,16 @@ namespace BotConsole
 
                 _logger.LogInformation($"Converting twitter link {twitterMatch.Value}");
 
-                string replacedText = twitterMatch.Value.Replace("twitter.com", "fixupx.com");
-                replacedText = replacedText.Replace("x.com", "fixupx.com");
+                string replacedText = "";
+
+                if (twitterMatch.Value.ToLower().Contains("twitter.com"))
+                {
+                    replacedText = twitterMatch.Value.Replace("twitter.com", "fixupx.com");
+                }
+                else
+                {
+                    replacedText = twitterMatch.Value.Replace("x.com", "fixupx.com");
+                }
 
                 return (Result)await _channelAPI.CreateMessageAsync
                 (
